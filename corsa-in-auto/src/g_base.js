@@ -11,6 +11,9 @@ let Q = LS.get('q', isTouch ? 'med' : 'high'); if (!['high', 'med', 'low'].inclu
 let LANG = LS.get('lang', 'it'); if (!['it', 'en'].includes(LANG)) LANG = 'it';
 let MUTED = !!LS.get('mute', false);
 let EXPO = Number(LS.get('exp', 1)); if (![0.75, 1, 1.3].includes(EXPO)) EXPO = 1;
+let STEER = LS.get('steer', 'btn') === 'tilt' ? 'tilt' : 'btn';
+let TILT_S = Number(LS.get('tiltS', 1)); if (![0, 1, 2].includes(TILT_S)) TILT_S = 1;
+let AUTOGAS = !!LS.get('autoGas', false);
 const QS = { high: { pr: 2, sh: 2048, aa: true, dens: 1, treeSh: true, det: 2, cell: 8 }, med: { pr: 1.5, sh: 1024, aa: true, dens: 0.7, treeSh: false, det: 1, cell: 10 }, low: { pr: 1, sh: 0, aa: false, dens: 0.42, treeSh: false, det: 0, cell: 14 } }[Q];
 let SAVE = Object.assign(CAREER.newSave(), LS.get('save', {}) || {});
 SAVE.up = Object.assign({ engine: 0, tires: 0, nitro: 0, armor: 0 }, SAVE.up || {});
@@ -22,7 +25,7 @@ const STR = {
     bright: 'Luminosità', eDark: 'Scura', eNorm: 'Normale', eBright: 'Chiara',
     keys: 'Tastiera: frecce o WASD per guidare, Spazio freno a mano, Shift o N nitro, C telecamera, R rimettiti in pista, P pausa, M audio.',
     pad: 'Joypad: levetta sinistra sterza, RT gas, LT freno, A nitro, X freno a mano, Y telecamera, View rimettiti in pista, Start pausa.',
-    touch: 'Touch: frecce a sinistra, GAS e FRENO a destra, N per il nitro.', credit: 'Un gioco di Sebi & Papà',
+    touch: 'Touch: frecce a sinistra, GAS e FRENO a destra, N per il nitro. Con Sterzo: Inclinazione giri il telefono come un volante e FRENO passa a sinistra.', credit: 'Un gioco di Sebi & Papà',
     career: 'Carriera', credits: 'Crediti', garage: 'Garage', race: 'Gareggia', back: 'Indietro', rival: 'Rivale', locked: 'Bloccato',
     lockHint: 'Arriva sul podio nel circuito prima per sbloccarlo.', best: 'Migliore', finale: 'Finale', finaleSub: 'Inseguimento, volo e Gran Premio della Luna',
     diff: 'Difficoltà', easy: 'Facile', normal: 'Normale', reset: 'Nuova carriera', resetQ: 'Sicuro? Perderai crediti, circuiti e potenziamenti.', resetYes: 'Sì, ricomincia', cancel: 'Annulla',
@@ -45,6 +48,11 @@ const STR = {
     padsN: 'Controller collegati:', padsHint: 'Premi A su un controller per vedere se è il numero 1 o il 2. Se non compare, premi un suo tasto.',
     sameCtl: 'I due giocatori devono usare comandi diversi.', padMissing: 'Uno dei controller scelti non è collegato: accendilo e premi un tasto.',
     mode: 'Gara', duel: 'Sfida a due', withAI: 'Con avversari e rivale', haz: 'Camion e pericoli', on: 'Sì', offL: 'No', circ: 'Circuito',
+    steer: 'Sterzo', stBtn: 'Frecce', stTilt: 'Inclinazione', sens: 'Sensibilità', autoGas: 'Gas automatico',
+    tiltOk: 'Inclinazione attiva: tieni il telefono come un volante. Il centro si regola da solo al semaforo di partenza.',
+    tiltTap: 'Tocca lo schermo per attivare l\'inclinazione.', tiltNo: 'Questo dispositivo non manda i dati di inclinazione: si usano le frecce.',
+    tiltHttps: 'L\'inclinazione funziona solo aprendo il gioco dal sito (indirizzo https), non dal file scaricato.',
+    tiltDenied: 'Permesso negato: si usano le frecce. Per riprovare chiudi Safari del tutto, riapri il gioco e scegli di nuovo Inclinazione.',
     wins: 'vince!', rematch: 'Rivincita', menuDuo: 'Impostazioni', keysT: 'Tasti per due giocatori',
     keys2: 'Tastiera WASD: W gas, S freno, A e D sterzo, Shift sinistro nitro, Spazio freno a mano, C telecamera, R rimettiti in pista. Tastiera frecce: frecce per guidare, Invio nitro, Shift destro freno a mano, punto (.) telecamera, Backspace rimettiti in pista. Controller: come in 1 giocatore, tasto View per rimetterti in pista, Start per la pausa.',
     stuck2: 'Bloccato? R, Backspace o View sul controller'
@@ -54,7 +62,7 @@ const STR = {
     bright: 'Brightness', eDark: 'Dark', eNorm: 'Normal', eBright: 'Bright',
     keys: 'Keyboard: arrows or WASD to drive, Space handbrake, Shift or N nitro, C camera, R back on track, P pause, M sound.',
     pad: 'Gamepad: left stick steers, RT throttle, LT brake, A nitro, X handbrake, Y camera, View back on track, Start pause.',
-    touch: 'Touch: arrows on the left, GAS and BRAKE on the right, N for nitro.', credit: 'A game by Sebi & Papa',
+    touch: 'Touch: arrows on the left, GAS and BRAKE on the right, N for nitro. With Steering: Tilt you turn the phone like a steering wheel and BRAKE moves to the left.', credit: 'A game by Sebi & Papa',
     career: 'Career', credits: 'Credits', garage: 'Garage', race: 'Race', back: 'Back', rival: 'Rival', locked: 'Locked',
     lockHint: 'Finish on the podium in the previous circuit to unlock it.', best: 'Best', finale: 'Finale', finaleSub: 'Chase, flight and the Moon Grand Prix',
     diff: 'Difficulty', easy: 'Easy', normal: 'Normal', reset: 'New career', resetQ: 'Sure? You will lose credits, circuits and upgrades.', resetYes: 'Yes, start over', cancel: 'Cancel',
@@ -77,6 +85,11 @@ const STR = {
     padsN: 'Controllers connected:', padsHint: 'Press A on a controller to see whether it is number 1 or 2. If it does not show up, press any of its buttons.',
     sameCtl: 'The two players need different controls.', padMissing: 'One of the chosen controllers is not connected: switch it on and press a button.',
     mode: 'Race', duel: 'Duel', withAI: 'With opponents and rival', haz: 'Truck and hazards', on: 'On', offL: 'Off', circ: 'Circuit',
+    steer: 'Steering', stBtn: 'Arrows', stTilt: 'Tilt', sens: 'Sensitivity', autoGas: 'Auto throttle',
+    tiltOk: 'Tilt is on: hold the phone like a steering wheel. The centre sets itself at the start lights.',
+    tiltTap: 'Tap the screen to turn on tilt.', tiltNo: 'This device does not send tilt data: the arrows are used instead.',
+    tiltHttps: 'Tilt only works when the game is opened from the website (https address), not from the downloaded file.',
+    tiltDenied: 'Permission denied: the arrows are used instead. To try again, fully close Safari, reopen the game and pick Tilt again.',
     wins: 'wins!', rematch: 'Rematch', menuDuo: 'Settings', keysT: 'Keys for two players',
     keys2: 'Keyboard WASD: W throttle, S brake, A and D steer, left Shift nitro, Space handbrake, C camera, R back on track. Keyboard arrows: arrows to drive, Enter nitro, right Shift handbrake, full stop (.) camera, Backspace back on track. Controller: same as 1 player, View button back on track, Start to pause.',
     stuck2: 'Stuck? R, Backspace or View on the controller'

@@ -19,6 +19,7 @@ Corsa in auto usa Three.js (caricato da internet), quindi serve una connessione.
 
 - **Tastiera, 1 giocatore:** frecce o WASD per guidare, Shift nitro, Spazio freno a mano, C telecamera, R rimetti in pista, P pausa.
 - **2 giocatori:** giocatore 1 con WASD (Shift sinistro nitro, Spazio freno a mano, C telecamera, R rimetti in pista), giocatore 2 con le frecce (Invio nitro, Shift destro freno a mano, punto telecamera, Backspace rimetti in pista).
+- **iPhone e iPad:** frecce a sinistra, GAS e FRENO a destra, N nitro. Oppure, nel menu, **Sterzo: Inclinazione**: giri il telefono come un volante (il centro si regola da solo al semaforo), FRENO a sinistra, GAS a destra, con sensibilità regolabile e gas automatico opzionale. L'inclinazione funziona solo dal sito, non dal file scaricato.
 - **Controller Xbox:** grilletto destro gas, sinistro freno, levetta per sterzare, A nitro, X freno a mano, Y telecamera, View rimetti in pista, Menu pausa.
 
 ## Codice di Corsa in auto

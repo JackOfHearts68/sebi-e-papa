@@ -85,6 +85,12 @@ details p{margin:8px 0 0}
     <div class="row"><label id="tQ"></label><button class="chip" data-q="high" id="qHigh"></button><button class="chip" data-q="med" id="qMed"></button><button class="chip" data-q="low" id="qLow"></button></div>
     <div class="row"><label id="tB"></label><button class="chip" data-e="0.75" id="eDark"></button><button class="chip" data-e="1" id="eNorm"></button><button class="chip" data-e="1.3" id="eBright"></button></div>
     <div class="row"><label id="tL"></label><button class="chip" data-l="it">Italiano</button><button class="chip" data-l="en">English</button></div>
+    <div class="row" id="rowSteer" hidden><label id="tSteer"></label><button class="chip" data-st="btn" id="stBtn"></button><button class="chip" data-st="tilt" id="stTilt"></button></div>
+    <div id="rowTilt" hidden>
+      <div class="row"><label id="tSens"></label><button class="chip" data-ts="0" id="ts0"></button><button class="chip" data-ts="1" id="ts1"></button><button class="chip" data-ts="2" id="ts2"></button></div>
+      <div class="row"><label id="tAutoGas"></label><button class="chip" data-ag="1" id="ag1"></button><button class="chip" data-ag="0" id="ag0"></button></div>
+      <p class="tiltMsg" id="tiltMsg"></p>
+    </div>
     <details><summary id="tCtl"></summary><p id="tKeys"></p><p id="tPad"></p><p id="tTouch"></p></details>
     <p class="credit" id="tCredit"></p>
   </div>
@@ -258,6 +264,15 @@ body.duo-h #lights{top:auto;bottom:12px}
 #tBrk{right:118px;bottom:20px}#tNit{right:30px;bottom:124px;width:62px!important;height:62px!important;color:#9fdcff}
 #tUp{left:61px;bottom:108px;width:62px!important;height:62px!important}
 #tPs{left:50%;top:10px;transform:translateX(-50%);width:48px!important;height:48px!important}
+body.tilt #tL1,body.tilt #tR1{display:none}
+body.tilt #tBrk{left:16px;right:auto;width:92px!important;height:92px!important}
+body.tilt.autogas #tGas{display:none}
+body.tilt #tUp{left:30px;bottom:124px}
+body.tilt.autogas #tNit{right:16px;bottom:20px;width:92px!important;height:92px!important}
+#tiltBar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:180px;height:10px;border-radius:99px;background:rgba(10,12,16,.5);border:1px solid rgba(255,255,255,.3);z-index:6;pointer-events:none}
+#tiltBar::before{content:'';position:absolute;left:50%;top:-4px;width:2px;height:18px;background:rgba(255,255,255,.45)}
+#tiltBar i{position:absolute;top:-5px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.tiltMsg{font-size:13px;color:#b9bcc4;margin:8px 0 0}
 body.touch .c-hs{bottom:auto;top:14px;right:196px;padding:6px 12px;min-width:110px}
 body.touch .k-spd{font-size:40px}
 body.touch #hint{display:none}
@@ -283,6 +298,7 @@ body.touch #mega,body.touch #rings{top:64px}
   <div id="hint"></div>
 </div>
 <div id="duoLine" hidden></div>
+<div id="tiltBar" hidden><i></i></div>
 <div id="touch" hidden>
   <button id="tL1" aria-label="Sinistra">◀</button><button id="tR1" aria-label="Destra">▶</button><button id="tUp" aria-label="Su" hidden>▲</button>
   <button id="tBrk" aria-label="Freno">FRENO</button><button id="tGas" aria-label="Gas">GAS</button>

@@ -29,6 +29,11 @@ function applyLang() {
   document.querySelectorAll('.l-lap').forEach(e => e.textContent = tr('lap')); document.querySelectorAll('.l-time').forEach(e => e.textContent = tr('time')); document.querySelectorAll('.l-best').forEach(e => e.textContent = tr('bestLap'));
   T('tDuo', 'p2'); T('tSplit', 'split'); T('spH', 'splitH'); T('spV', 'splitV'); T('tMode', 'mode'); T('mDuel', 'duel'); T('mAI', 'withAI'); T('tHaz', 'haz'); T('hzOn', 'on'); T('hzOff', 'offL'); T('tCirc', 'circ'); T('bDuoGo', 'race'); T('bDuoBack', 'back'); T('tDuoKeys', 'keysT'); T('duoKeys', 'keys2'); T('tPause', 'pause'); T('bResume', 'resume'); T('bRestart', 'restart'); T('bQuit', 'quit');
   T('tRes', 'res'); T('bNext', 'next'); T('bAgain', 'again'); T('errT', 'errT'); T('tMega', 'megaBar'); T('bEndMenu', 'quit'); T('bEndRetry', 'retryMoon'); T('endC', 'credit'); T('endThanks', 'thanks');
+  T('tSteer', 'steer'); T('stBtn', 'stBtn'); T('stTilt', 'stTilt'); T('tSens', 'sens'); T('ts0', 'low'); T('ts1', 'med'); T('ts2', 'high'); T('tAutoGas', 'autoGas'); T('ag1', 'on'); T('ag0', 'offL');
+  document.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === STEER));
+  document.querySelectorAll('[data-ts]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.ts) === TILT_S));
+  document.querySelectorAll('[data-ag]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ag === '1') === AUTOGAS));
+  $('rowSteer').hidden = !isTouch; $('rowTilt').hidden = !(isTouch && STEER === 'tilt'); updTiltMsg();
   document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG));
   document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === Q));
   document.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.e) === EXPO));
@@ -89,7 +94,7 @@ async function startMoon() {
 function restartCurrent() { if (CUR.kind === 'circuit') startCircuit(CUR.idx); else if (CUR.kind === 'moon') startMoon(); else if (CUR.kind === 'duo') startDuo(); else startChase(); }
 function toCareer() { if (['transform', 'flight', 'rocket'].includes(state)) { removeFlightBits(); const v = carVis[carVis.length - 1]; if (v) { v.wings.visible = false; v.rockets.visible = false; } } leaveDuo(); state = 'career'; paused = false; AU.silence(); setHud(false); showScreen('career'); renderCareer(); }
 function toMenu() { leaveDuo(); state = 'menu'; paused = false; AU.silence(); setHud(false); showScreen('menu'); applyLang(); }
-function setPause(p) { if (!['race', 'transform', 'flight', 'rocket'].includes(state)) return; paused = p; showScreen(p ? 'pause' : null); if (p) AU.silence(); }
+function setPause(p) { if (!['race', 'transform', 'flight', 'rocket'].includes(state)) return; paused = p; if (!p) recenterTilt(); showScreen(p ? 'pause' : null); if (p) AU.silence(); }
 
 // ---------- career ----------
 const medal = p => p === 1 ? 'g' : p === 2 ? 's' : p === 3 ? 'b' : '';
@@ -252,6 +257,7 @@ function startTransform() {
   showMsg(`<b>${esc(tr('wings'))}</b>`, 3); AU.whoosh(); $('mega').hidden = true; $('lights').hidden = true;
 }
 function startFlight() {
+  recenterTilt();
   state = 'flight'; FL.t = 0; FL.got = 0; camPos.copy(camera.position);
   const P = W.player; FL.pos.set(P.x, P.y + 1, P.z); FL.yaw = P.h; FL.pitch = 0.22; FL.roll = 0; FL.speed = 58;
   removeFlightBits();
@@ -276,6 +282,7 @@ function startRocket() {
 }
 function flightInput() {
   let steer = 0, up = 0;
+  if (tiltActive()) steer = tiltSteer();
   if (keys.ArrowLeft || keys.KeyA || touchK.l) steer -= 1; if (keys.ArrowRight || keys.KeyD || touchK.r) steer += 1;
   if (keys.ArrowUp || keys.KeyW || touchK.u || touchK.g) up += 1; if (keys.ArrowDown || keys.KeyS || touchK.b) up -= 1;
   if (padState) { if (padState.steer) steer = padState.steer; if (Math.abs(padState.sy) > 0.15) up = -padState.sy; if (padState.thr > 0.3) up = Math.max(up, padState.thr); if (padState.brk > 0.3) up = Math.min(up, -padState.brk); }
@@ -334,6 +341,54 @@ function updFlight(dt) {
 
 // ---------- input ----------
 const keys = {}, touchK = {};
+// ---------- tilt steering: the phone or tablet is the steering wheel ----------
+const TILT = { on: false, busy: false, live: false, last: 0, raw: null, zero: 0, err: '' };
+const wrapDeg = d => ((d % 360) + 540) % 360 - 180;
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+  const dx = Math.sin(g) * Math.cos(b), dy = -Math.sin(b); // where gravity points, seen in the plane of the screen
+  TILT.last = performance.now();
+  if (Math.hypot(dx, dy) < 0.3) return; // phone almost flat: the angle is not reliable, keep the last one
+  const a = Math.atan2(dx, -dy) * 180 / Math.PI; // grows when the phone turns clockwise, like a wheel turning right
+  if (TILT.raw == null) { TILT.raw = a; TILT.zero = a; } else TILT.raw = wrapDeg(TILT.raw + wrapDeg(a - TILT.raw) * 0.5);
+  if (!TILT.live) { TILT.live = true; TILT.err = ''; updTiltMsg(); }
+}
+function enableTilt() { // must run inside a tap: iOS only asks for permission then
+  TILT.err = '';
+  const DOE = window.DeviceOrientationEvent;
+  if (!DOE) { TILT.err = 'tiltNo'; updTiltMsg(); return; }
+  if (!window.isSecureContext) { TILT.err = 'tiltHttps'; updTiltMsg(); return; }
+  const listen = () => {
+    if (!TILT.on) { addEventListener('deviceorientation', onOrient); TILT.on = true; }
+    setTimeout(() => { if (!TILT.live && STEER === 'tilt') { TILT.err = 'tiltNo'; updTiltMsg(); } }, 2000);
+    updTiltMsg();
+  };
+  if (typeof DOE.requestPermission === 'function') {
+    if (TILT.busy) return; TILT.busy = true;
+    DOE.requestPermission().then(r => { TILT.busy = false; if (r === 'granted') listen(); else { TILT.err = 'tiltDenied'; updTiltMsg(); } })
+      .catch(() => { TILT.busy = false; TILT.err = 'tiltTap'; updTiltMsg(); });
+  } else listen();
+}
+function tiltGesture() { if (STEER === 'tilt' && !TILT.on && isTouch) enableTilt(); }
+addEventListener('touchend', tiltGesture, true); addEventListener('click', tiltGesture, true);
+const tiltActive = () => STEER === 'tilt' && TILT.live && TILT.raw != null && performance.now() - TILT.last < 1500 && !DUO.on;
+function tiltSteer() {
+  const s = wrapDeg(TILT.raw - TILT.zero), max = [32, 22, 15][TILT_S], dz = 2.5;
+  return Math.sign(s) * Math.pow(Math.min(1, Math.max(0, (Math.abs(s) - dz) / (max - dz))), 1.25);
+}
+const recenterTilt = () => { if (TILT.raw != null) TILT.zero = TILT.raw; };
+function updTiltMsg() { const el = $('tiltMsg'); if (el) el.textContent = STEER !== 'tilt' ? '' : TILT.err ? tr(TILT.err) : TILT.live ? tr('tiltOk') : tr('tiltTap'); }
+let tiltCls = null;
+function updTilt() {
+  const ta = tiltActive();
+  if (ta && W && state === 'race' && !paused && (W.phase === 'countdown' || W.phase === 'grid')) recenterTilt(); // straight = how you hold it at the start lights
+  const cls = ta ? (AUTOGAS ? 'ta' : 't') : '';
+  if (cls !== tiltCls) { tiltCls = cls; document.body.classList.toggle('tilt', ta); document.body.classList.toggle('autogas', ta && AUTOGAS); }
+  const bar = $('tiltBar'), show = ta && !$('touch').hidden;
+  if (bar.hidden === show) bar.hidden = !show;
+  if (show) bar.firstChild.style.transform = `translateX(${(tiltSteer() * 80).toFixed(1)}px)`;
+}
 const KB = { kbA: { l: 'KeyA', r: 'KeyD', g: 'KeyW', b: 'KeyS', n: 'ShiftLeft', hb: 'Space', cam: 'KeyC', reset: 'KeyR' }, kbB: { l: 'ArrowLeft', r: 'ArrowRight', g: 'ArrowUp', b: 'ArrowDown', n: 'Enter', hb: 'ShiftRight', cam: 'Period', reset: 'Backspace' } };
 const ownerOf = dev => DUO.on ? DUO.ctl.indexOf(dev) : 0;
 function camToggle(i) { if (i >= 0 && ST[i]) ST[i].mode = (ST[i].mode + 1) % 3; }
@@ -397,6 +452,7 @@ function applyInput(dt) {
   if (keys.Space) I.hb = 1;
   if (keys.ShiftLeft || keys.ShiftRight || keys.KeyN || touchK.n) I.nit = 1;
   const p = padState; if (p) { if (p.steer) { I.steer = p.steer; I.analog = true; } I.thr = Math.max(I.thr, p.thr); I.brk = Math.max(I.brk, p.brk); if (p.hb) I.hb = 1; if (p.nit) I.nit = 1; }
+  if (tiltActive()) { if (!(p && p.steer)) { I.steer = tiltSteer(); I.analog = true; } if (AUTOGAS) I.thr = I.brk > 0 ? 0 : 1; }
   setCarInput(W.player, I, dt);
 }
 
@@ -602,7 +658,7 @@ function renderViews() {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  readPads();
+  readPads(); updTilt();
   if (state === 'garage') { renderGarageScene(dt); return; }
   if (!W) return;
   renderer.toneMappingExposure = THEME.exp * EXPO;
@@ -652,10 +708,13 @@ $('bResetN').addEventListener('click', () => { $('rsConfirm').hidden = true; $('
 $('bResetY').addEventListener('click', () => { const d = SAVE.diff; SAVE = CAREER.newSave(); SAVE.diff = d; saveGame(); SEL = 0; $('rsConfirm').hidden = true; $('bReset').hidden = false; renderCareer(); });
 document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { if (b.dataset.q === Q) return; LS.set('q', b.dataset.q); location.reload(); }));
 document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { LANG = b.dataset.l; LS.set('lang', LANG); applyLang(); }));
+document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { STEER = b.dataset.st; LS.set('steer', STEER); if (STEER === 'tilt' && !TILT.on) enableTilt(); applyLang(); }));
+document.querySelectorAll('[data-ts]').forEach(b => b.addEventListener('click', () => { TILT_S = Number(b.dataset.ts); LS.set('tiltS', TILT_S); applyLang(); }));
+document.querySelectorAll('[data-ag]').forEach(b => b.addEventListener('click', () => { AUTOGAS = b.dataset.ag === '1'; LS.set('autoGas', AUTOGAS); applyLang(); }));
 document.querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => { EXPO = Number(b.dataset.e); LS.set('exp', EXPO); applyLang(); }));
 document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { SAVE.diff = b.dataset.d; saveGame(); applyLang(); }));
 window.CIA = {
-  skipped, get W() { return W; }, get state() { return state; }, get SAVE() { return SAVE; }, auto(b) { W.autopilot = !!b; }, cam(m) { ST[0].mode = m; }, startDuo, toDuo, DUO, ST,
+  skipped, TILT, tiltSteer, tiltActive, get W() { return W; }, get state() { return state; }, get SAVE() { return SAVE; }, auto(b) { W.autopilot = !!b; }, cam(m) { ST[0].mode = m; }, startDuo, toDuo, DUO, ST,
   startCircuit, startChase, startMoon, toCareer, toGarage, showResults, showEnding, startTransform, startFlight, startRocket, FL, renderer, scene, camera
 };
 
