@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebi e papà - i nostri giochi</title>
+<meta name="description" content="Videogiochi fatti da Sebi e papà: Corsa in auto, Pix vs the Glitch, Dash vs Grumbo.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a1d4d 0%, #0d0e14 60%) fixed, #0d0e14; color: #eef0f6;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 40px; }
+  h1 { margin: 0; font-size: clamp(40px, 8vw, 72px); font-style: italic; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  h1 span { color: #ff3b47; }
+  .sub { margin: 12px 0 40px; color: #aab0c0; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  a.card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit; border-radius: 18px; overflow: hidden;
+    background: #171923; border: 1px solid #2a2d3a; transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  a.card:hover, a.card:focus-visible { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 12px 40px -12px var(--c); outline: none; }
+  .art { height: 150px; position: relative; overflow: hidden; background: var(--bg); }
+  .body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .body h2 { margin: 0; font-size: 24px; font-style: italic; font-weight: 800; }
+  .body p { margin: 0; color: #b9bfcd; line-height: 1.45; }
+  .tags { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tags i { font-style: normal; font-size: 12px; padding: 4px 9px; border-radius: 99px; background: #232634; color: #cfd4e0; }
+  .play { margin-top: 6px; font-weight: 800; color: var(--c); }
+
+  /* little drawings, made with CSS only */
+  .road { position: absolute; left: -10%; right: -10%; bottom: 0; height: 70px; background: #2b2d33; transform: perspective(200px) rotateX(35deg); transform-origin: bottom; }
+  .road::after { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 30px, transparent 30px 60px); }
+  .sun { position: absolute; width: 90px; height: 90px; border-radius: 50%; right: 30px; top: 14px; background: radial-gradient(#ffd27a, #ff7a3c); }
+  .car { position: absolute; left: 50%; bottom: 26px; width: 110px; height: 30px; margin-left: -55px; background: #e3262f; border-radius: 14px 30px 8px 8px; }
+  .car::before { content: ""; position: absolute; left: 26px; top: -14px; width: 46px; height: 18px; background: #e3262f; border-radius: 12px 16px 0 0; box-shadow: inset 6px 4px 0 -2px #9fd3ff; }
+  .car::after { content: ""; position: absolute; left: 14px; bottom: -10px; width: 20px; height: 20px; border-radius: 50%; background: #111; box-shadow: 62px 0 0 #111; }
+  .blocks { position: absolute; inset: auto 0 0 0; height: 46px; background:
+      linear-gradient(#5cb83a 0 12px, transparent 12px), repeating-linear-gradient(90deg, #8b5a2b 0 22px, #7a4e25 22px 44px); }
+  .pix { position: absolute; left: 70px; bottom: 46px; width: 26px; height: 38px; background: #f2c38f; border-radius: 3px; box-shadow: inset 0 -16px 0 #3a7bd5, inset 0 6px 0 #4a2f1a; }
+  .glitch { position: absolute; right: 50px; top: 30px; width: 46px; height: 46px; background: repeating-linear-gradient(0deg, #b14cff 0 6px, #2ef2ff 6px 9px, #b14cff 9px 15px); filter: drop-shadow(4px 0 0 #ff3bd5); }
+  .stars { position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(2px 2px at 85% 60%, #fff, transparent); }
+  .floor { position: absolute; inset: auto 0 0 0; height: 30px; background: repeating-linear-gradient(90deg, #ff2d95 0 4px, transparent 4px 40px), linear-gradient(#3b145c, #1b0a2e); }
+  .dash { position: absolute; left: 60px; bottom: 30px; width: 34px; height: 34px; border-radius: 8px; background: #ffd400; box-shadow: -18px 0 0 -6px rgba(255,212,0,.45), -34px 0 0 -11px rgba(255,212,0,.2); }
+  .grumbo { position: absolute; right: 54px; bottom: 30px; width: 56px; height: 56px; border-radius: 50% 50% 8px 8px; background: #2fbf71; }
+  .grumbo::before, .grumbo::after { content: ""; position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 3px 3px 0 #111; }
+  .grumbo::before { left: 12px; } .grumbo::after { right: 12px; }
+
+  footer { margin-top: 44px; color: #7d8496; font-size: 14px; line-height: 1.6; }
+  footer kbd { background: #232634; border-radius: 5px; padding: 1px 6px; font-family: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sebi <span>&amp;</span> papà</h1>
+  <p class="sub">I nostri videogiochi. Scegline uno e gioca!</p>
+
+  <div class="grid">
+    <a class="card" href="corsa-in-auto/" style="--c:#ff3b47; --bg:linear-gradient(#ff9a5a, #7a3b8c)">
+      <div class="art"><div class="sun"></div><div class="road"></div><div class="car"></div></div>
+      <div class="body">
+        <h2>Corsa in auto</h2>
+        <p>Gare in 3D su 7 circuiti, ognuno con un rivale che gioca sporco. Garage, potenziamenti e un finale che arriva fino alla Luna.</p>
+        <div class="tags"><i>3D</i><i>1 o 2 giocatori</i><i>controller Xbox</i></div>
+        <div class="play">Gioca ▸</div>
+      </div>
+    </a>
+    <a class="card" href="pix-vs-the-glitch/" style="--c:#b14cff; --bg:linear-gradient(#7fd0ff, #cfeaff)">
+      <div class="art"><div class="glitch"></div><div class="blocks"></div><div class="pix"></div></div>
+      <div class="body">
+        <h2>Pix vs the Glitch</h2>
+        <p>Platform a blocchi: scava, costruisci e recupera i 7 frammenti del Cristallo. Alla fine c'è Lord Glitch... e una sorpresa.</p>
+        <div class="tags"><i>platform</i><i>7 mondi</i><i>modalità creativa</i></div>
+        <div class="play">Gioca ▸</div>
+      </div>
+    </a>
+    <a class="card" href="dash-vs-grumbo/" style="--c:#ffd400; --bg:linear-gradient(#0b0620, #3b145c)">
+      <div class="art"><div class="stars"></div><div class="floor"></div><div class="dash"></div><div class="grumbo"></div></div>
+      <div class="body">
+        <h2>Dash vs Grumbo</h2>
+        <p>Corri, salta e schiva gli ostacoli in un arcade in stile anni '80 e 2000. Il primo gioco che abbiamo fatto!</p>
+        <div class="tags"><i>arcade</i><i>runner</i></div>
+        <div class="play">Gioca ▸</div>
+      </div>
+    </a>
+  </div>
+
+  <footer>
+    Si gioca con la tastiera, col touch su iPad e telefono, e Corsa in auto anche con il controller Xbox.<br>
+    I salvataggi restano nel browser del dispositivo su cui giochi.
+  </footer>
+</main>
+</body>
+</html>
