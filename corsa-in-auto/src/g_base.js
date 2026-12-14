@@ -8,7 +8,7 @@ const LS = {
 const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 if (isTouch) document.body.classList.add('touch');
 let Q = LS.get('q', isTouch ? 'med' : 'high'); if (!['high', 'med', 'low'].includes(Q)) Q = 'high';
-let LANG = LS.get('lang', 'it'); if (!['it', 'en'].includes(LANG)) LANG = 'it';
+let LANG = LS.get('lang', 'en'); if (!['it', 'en'].includes(LANG)) LANG = 'it';
 let MUTED = !!LS.get('mute', false);
 let EXPO = Number(LS.get('exp', 1)); if (![0.75, 1, 1.3].includes(EXPO)) EXPO = 1;
 let STEER = LS.get('steer', 'btn') === 'tilt' ? 'tilt' : 'btn';
@@ -27,7 +27,7 @@ const STR = {
     pad: 'Joypad: levetta sinistra sterza, RT gas, LT freno, A nitro, X freno a mano, Y telecamera, View rimettiti in pista, Start pausa.',
     touch: 'Touch: frecce a sinistra, GAS e FRENO a destra, N per il nitro. Con Sterzo: Inclinazione giri il telefono come un volante e FRENO passa a sinistra.', credit: 'Un gioco di Sebi & Papà',
     career: 'Carriera', credits: 'Crediti', garage: 'Garage', race: 'Gareggia', back: 'Indietro', rival: 'Rivale', locked: 'Bloccato',
-    lockHint: 'Arriva sul podio nel circuito prima per sbloccarlo.', best: 'Migliore', finale: 'Finale', finaleSub: 'Inseguimento, volo e Gran Premio della Luna',
+    lockHint: 'Arriva sul podio nel circuito prima per sbloccarlo.', best: 'Migliore', finale: 'Finale a sorpresa', finaleSub: 'Non è una gara come le altre... Sei pronto?', finaleDone: 'Inseguimento, volo e Gran Premio della Luna',
     diff: 'Difficoltà', easy: 'Facile', normal: 'Normale', reset: 'Nuova carriera', resetQ: 'Sicuro? Perderai crediti, circuiti e potenziamenti.', resetYes: 'Sì, ricomincia', cancel: 'Annulla',
     engine: 'Motore', engineD: 'Più velocità e accelerazione', tires: 'Gomme', tiresD: 'Più aderenza in curva', nitro: 'Nitro', nitroD: 'Si ricarica prima e spinge di più', armor: 'Carrozzeria', armorD: 'Perdi meno velocità negli urti',
     buy: 'Compra', max: 'Al massimo', paint: 'Colore', poor: 'Servono altri crediti',
@@ -64,7 +64,7 @@ const STR = {
     pad: 'Gamepad: left stick steers, RT throttle, LT brake, A nitro, X handbrake, Y camera, View back on track, Start pause.',
     touch: 'Touch: arrows on the left, GAS and BRAKE on the right, N for nitro. With Steering: Tilt you turn the phone like a steering wheel and BRAKE moves to the left.', credit: 'A game by Sebi & Papa',
     career: 'Career', credits: 'Credits', garage: 'Garage', race: 'Race', back: 'Back', rival: 'Rival', locked: 'Locked',
-    lockHint: 'Finish on the podium in the previous circuit to unlock it.', best: 'Best', finale: 'Finale', finaleSub: 'Chase, flight and the Moon Grand Prix',
+    lockHint: 'Finish on the podium in the previous circuit to unlock it.', best: 'Best', finale: 'Surprise finale', finaleSub: 'Not like the other races... Are you ready?', finaleDone: 'Chase, flight and the Moon Grand Prix',
     diff: 'Difficulty', easy: 'Easy', normal: 'Normal', reset: 'New career', resetQ: 'Sure? You will lose credits, circuits and upgrades.', resetYes: 'Yes, start over', cancel: 'Cancel',
     engine: 'Engine', engineD: 'More speed and acceleration', tires: 'Tyres', tiresD: 'More grip in corners', nitro: 'Nitro', nitroD: 'Recharges faster and pushes harder', armor: 'Bodywork', armorD: 'Lose less speed in crashes',
     buy: 'Buy', max: 'Maxed out', paint: 'Paint', poor: 'You need more credits',

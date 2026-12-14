@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sebi e papà - i nostri giochi</title>
-<meta name="description" content="Videogiochi fatti da Sebi e papà: Corsa in auto, Pix vs the Glitch, Dash vs Grumbo.">
+<title>Sebi &amp; papà - our games</title>
+<meta name="description" content="Video games made by Sebi and his dad: Corsa in auto, Pix vs the Glitch, Dash vs Grumbo.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -48,49 +48,84 @@
   .grumbo::before, .grumbo::after { content: ""; position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 3px 3px 0 #111; }
   .grumbo::before { left: 12px; } .grumbo::after { right: 12px; }
 
+  .lang { position: absolute; top: 18px; right: 20px; display: flex; gap: 6px; }
+  .lang button { font: 700 14px/1 inherit; font-family: inherit; color: #cfd4e0; background: #1b1d28; border: 1px solid #2f3342; border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: #eef0f6; color: #0d0e14; border-color: #eef0f6; }
+  main { position: relative; }
   footer { margin-top: 44px; color: #7d8496; font-size: 14px; line-height: 1.6; }
   footer kbd { background: #232634; border-radius: 5px; padding: 1px 6px; font-family: inherit; }
 </style>
 </head>
 <body>
 <main>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">English</button><button data-l="it" aria-pressed="false">Italiano</button></div>
   <h1>Sebi <span>&amp;</span> papà</h1>
-  <p class="sub">I nostri videogiochi. Scegline uno e gioca!</p>
+  <p class="sub" data-t="sub">Our video games. Pick one and play!</p>
 
   <div class="grid">
     <a class="card" href="corsa-in-auto/" style="--c:#ff3b47; --bg:linear-gradient(#ff9a5a, #7a3b8c)">
       <div class="art"><div class="sun"></div><div class="road"></div><div class="car"></div></div>
       <div class="body">
         <h2>Corsa in auto</h2>
-        <p>Gare in 3D su 7 circuiti, ognuno con un rivale che gioca sporco. Garage, potenziamenti e un finale che arriva fino alla Luna.</p>
-        <div class="tags"><i>3D</i><i>1 o 2 giocatori</i><i>controller Xbox</i></div>
-        <div class="play">Gioca ▸</div>
+        <p data-t="cDesc">3D races on 7 circuits, each with a rival who plays dirty. Garage, upgrades and a surprise finale.</p>
+        <div class="tags"><i>3D</i><i data-t="cT2">1 or 2 players</i><i data-t="cT3">Xbox controller</i></div>
+        <div class="play" data-t="play">Play ▸</div>
       </div>
     </a>
     <a class="card" href="pix-vs-the-glitch/" style="--c:#b14cff; --bg:linear-gradient(#7fd0ff, #cfeaff)">
       <div class="art"><div class="glitch"></div><div class="blocks"></div><div class="pix"></div></div>
       <div class="body">
         <h2>Pix vs the Glitch</h2>
-        <p>Platform a blocchi: scava, costruisci e recupera i 7 frammenti del Cristallo. Alla fine c'è Lord Glitch... e una sorpresa.</p>
-        <div class="tags"><i>platform</i><i>7 mondi</i><i>modalità creativa</i></div>
-        <div class="play">Gioca ▸</div>
+        <p data-t="pDesc">Block platformer: dig, build and win back the 7 shards of the Crystal. Lord Glitch waits at the end... and so does a surprise.</p>
+        <div class="tags"><i data-t="pT1">platformer</i><i data-t="pT2">7 worlds</i><i data-t="pT3">dig and build</i></div>
+        <div class="play" data-t="play">Play ▸</div>
       </div>
     </a>
     <a class="card" href="dash-vs-grumbo/" style="--c:#ffd400; --bg:linear-gradient(#0b0620, #3b145c)">
       <div class="art"><div class="stars"></div><div class="floor"></div><div class="dash"></div><div class="grumbo"></div></div>
       <div class="body">
         <h2>Dash vs Grumbo</h2>
-        <p>Corri, salta e schiva gli ostacoli in un arcade in stile anni '80 e 2000. Il primo gioco che abbiamo fatto!</p>
+        <p data-t="dDesc">Run, jump and dodge the obstacles in an 80s and 2000s style arcade game. The first game we made!</p>
         <div class="tags"><i>arcade</i><i>runner</i></div>
-        <div class="play">Gioca ▸</div>
+        <div class="play" data-t="play">Play ▸</div>
       </div>
     </a>
   </div>
 
   <footer>
-    Si gioca con la tastiera, col touch su iPad e telefono, e Corsa in auto anche con il controller Xbox.<br>
-    I salvataggi restano nel browser del dispositivo su cui giochi.
+    <span data-t="f1">Play with the keyboard or by touch on iPad and phone. Corsa in auto also works with an Xbox controller, or by tilting the phone like a steering wheel.</span><br>
+    <span data-t="f2">Saves stay in the browser of the device you play on.</span>
   </footer>
 </main>
+<script>
+const T = {
+  en: { title: 'Sebi & papà - our games', sub: 'Our video games. Pick one and play!', play: 'Play ▸',
+    cDesc: '3D races on 7 circuits, each with a rival who plays dirty. Garage, upgrades and a surprise finale.', cT2: '1 or 2 players', cT3: 'Xbox controller',
+    pDesc: 'Block platformer: dig, build and win back the 7 shards of the Crystal. Lord Glitch waits at the end... and so does a surprise.', pT1: 'platformer', pT2: '7 worlds', pT3: 'dig and build',
+    dDesc: 'Run, jump and dodge the obstacles in an 80s and 2000s style arcade game. The first game we made!',
+    f1: 'Play with the keyboard or by touch on iPad and phone. Corsa in auto also works with an Xbox controller, or by tilting the phone like a steering wheel.',
+    f2: 'Saves stay in the browser of the device you play on.' },
+  it: { title: 'Sebi & papà - i nostri giochi', sub: 'I nostri videogiochi. Scegline uno e gioca!', play: 'Gioca ▸',
+    cDesc: 'Gare in 3D su 7 circuiti, ognuno con un rivale che gioca sporco. Garage, potenziamenti e un finale a sorpresa.', cT2: '1 o 2 giocatori', cT3: 'controller Xbox',
+    pDesc: "Platform a blocchi: scava, costruisci e recupera i 7 frammenti del Cristallo. Alla fine c'è Lord Glitch... e una sorpresa.", pT1: 'platform', pT2: '7 mondi', pT3: 'scava e costruisci',
+    dDesc: "Corri, salta e schiva gli ostacoli in un arcade in stile anni '80 e 2000. Il primo gioco che abbiamo fatto!",
+    f1: 'Si gioca con la tastiera o col touch su iPad e telefono. Corsa in auto funziona anche con il controller Xbox, o inclinando il telefono come un volante.',
+    f2: 'I salvataggi restano nel browser del dispositivo su cui giochi.' }
+};
+// The language picked here is also used by the three games (each keeps it in its own saved settings).
+const GAME_KEYS = ['cia_lang', 'pvg_lang', 'dvg_lang'];
+function setLang(l, toGames) {
+  document.documentElement.lang = l; document.title = T[l].title;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[l][e.dataset.t]; });
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  try {
+    localStorage.setItem('sep_lang', l);
+    for (const k of GAME_KEYS) if (toGames || localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(l));
+  } catch (e) { }
+}
+let start = 'en'; try { if (localStorage.getItem('sep_lang') === 'it') start = 'it'; } catch (e) { }
+setLang(start, false);
+document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
+</script>
 </body>
 </html>

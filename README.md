@@ -6,8 +6,8 @@ I videogiochi che facciamo insieme, Sebi e papà. Si gioca direttamente dal brow
 
 | Gioco | Cos'è | Link |
 |---|---|---|
-| Corsa in auto | Gare in 3D su 7 circuiti, rivali che giocano sporco, garage, finale fino alla Luna. 1 o 2 giocatori (schermo diviso). | [gioca](https://jackofhearts68.github.io/sebi-e-papa/corsa-in-auto/) |
-| Pix vs the Glitch | Platform a blocchi: scava, costruisci, 7 mondi, 2 boss e una modalità creativa come sorpresa finale. | [gioca](https://jackofhearts68.github.io/sebi-e-papa/pix-vs-the-glitch/) |
+| Corsa in auto | Gare in 3D su 7 circuiti, rivali che giocano sporco, garage e un finale a sorpresa. 1 o 2 giocatori (schermo diviso). | [gioca](https://jackofhearts68.github.io/sebi-e-papa/corsa-in-auto/) |
+| Pix vs the Glitch | Platform a blocchi: scava, costruisci, 7 mondi, 2 boss e una sorpresa finale. | [gioca](https://jackofhearts68.github.io/sebi-e-papa/pix-vs-the-glitch/) |
 | Dash vs Grumbo | Arcade runner in stile anni '80 e 2000: corri, salta, schiva gli ostacoli. | [gioca](https://jackofhearts68.github.io/sebi-e-papa/dash-vs-grumbo/) |
 
 ## Come sono fatti

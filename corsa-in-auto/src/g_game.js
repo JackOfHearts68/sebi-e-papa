@@ -106,7 +106,7 @@ function renderCareer() {
     const un = i < SAVE.unlocked, b = SAVE.best[c.id];
     return `<button class="cc ${un ? '' : 'lock'}" data-i="${i}" aria-pressed="${SEL === i}" ${un ? '' : 'aria-disabled="true"'}><span class="n">${i + 1}</span><p class="nm">${esc(c.name[LANG])}</p><div class="rv">${un ? `${esc(tr('rival'))}: <b>${esc(c.rival.name)}</b>` : esc(tr('lockHint'))}</div>${b ? `<span class="bp ${medal(b)}">${esc(tr('best'))}: ${b}°</span>` : ''}<span class="sw" style="background:${c.rival.stripe}"></span></button>`;
   });
-  cards.push(`<button class="cc fin ${fin ? '' : 'lock'}" data-i="7" aria-pressed="${SEL === 7}"><span class="n">★</span><p class="nm">${esc(tr('finale'))}</p><div class="rv">${fin ? esc(tr('finaleSub')) : esc(tr('lockHint'))}</div>${SAVE.done ? `<span class="bp g">${esc(tr('winT'))}</span>` : ''}<span class="sw" style="background:#7a4bd6"></span></button>`);
+  cards.push(`<button class="cc fin ${fin ? '' : 'lock'}" data-i="7" aria-pressed="${SEL === 7}"><span class="n">★</span><p class="nm">${esc(tr('finale'))}</p><div class="rv">${SAVE.done ? esc(tr('finaleDone')) : fin ? esc(tr('finaleSub')) : esc(tr('lockHint'))}</div>${SAVE.done ? `<span class="bp g">${esc(tr('winT'))}</span>` : ''}<span class="sw" style="background:#7a4bd6"></span></button>`);
   $('cards').innerHTML = cards.join('');
   $('cards').querySelectorAll('.cc').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.i); if (i === 7 ? !fin : i >= SAVE.unlocked) return; SEL = i; renderCareer(); }));
   document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === SAVE.diff));
